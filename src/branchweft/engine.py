@@ -42,13 +42,13 @@ def _decode(data):
 
 
 class _Git:
-    def __init__(self, repo, timeout):
+    def __init__(self, repo, timeout, *, env=None):
         self.repo = os.fspath(repo)
         self.deadline = time.monotonic() + timeout
         self.git = shutil.which("git")
         if not self.git:
             raise AnalysisError("Git is required but was not found on PATH.")
-        self.env = dict(os.environ, GIT_OPTIONAL_LOCKS="0", GIT_TERMINAL_PROMPT="0",
+        self.env = dict(os.environ if env is None else env, GIT_OPTIONAL_LOCKS="0", GIT_TERMINAL_PROMPT="0",
                         GIT_NO_LAZY_FETCH="1", GIT_NO_REPLACE_OBJECTS="1",
                         GIT_PAGER="cat", LC_ALL="C")
         # An explicit repo argument should not inherit another repository's

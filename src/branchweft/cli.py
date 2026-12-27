@@ -17,6 +17,8 @@ from .engine import AnalysisError, analyze
 from .marks import list_marks, load_mark, save_mark
 from .preflight import preflight, terminal as preflight_summary
 from .review import review_delta, terminal as review_summary
+from .action import ActionError
+from .pr import pr_delta
 
 REPORT_MARK = "<!--BRANCHWEFT_REPORT_V1-->"
 DATA_MARK = "<!--BRANCHWEFT_DATA-->"
@@ -162,13 +164,66 @@ def _mark_main(argv: list[str]) -> int:
     return 0
 
 
+def _pr_main(argv: list[str]) -> int:
+    parser = argparse.ArgumentParser(
+        prog="branchweft pr",
+        description="Compare your latest submitted GitHub review with the current pull request head.",
+    )
+    parser.add_argument("number", type=int, help="positive GitHub pull request number")
+    parser.add_argument("--repo", metavar="OWNER/NAME", help="GitHub repository (default: current checkout's remote)")
+    parser.add_argument("--timeout", type=_timeout, default=15.0, metavar="SECONDS", help="Git analysis deadline")
+    parser.add_argument("--top", type=int, default=10, metavar="N", help="terminal file rows, 0 for none")
+    parser.add_argument("--with-patch", action="store_true", help="include bounded source patch previews")
+    parser.add_argument("--html", type=Path, metavar="PATH", help="HTML output (default: branchweft-review.html)")
+    parser.add_argument("--no-html", action="store_true", help="print a summary without writing a report")
+    parser.add_argument("--json", action="store_true", help="emit versioned JSON; no HTML unless requested")
+    parser.add_argument("--open", action="store_true", help="open the completed HTML in your default browser")
+    parser.add_argument("--force", action="store_true", help="replace an existing non-Branchweft output file")
+    parser.add_argument("--color", choices=("auto", "always", "never"), default="auto")
+    args = parser.parse_args(argv)
+    if args.number <= 0:
+        parser.error("pull request number must be positive")
+    if args.top < 0:
+        parser.error("--top must not be negative")
+    if args.no_html and (args.html or args.open):
+        parser.error("--no-html cannot be combined with --html or --open")
+    output = None if args.no_html or (args.json and not (args.html or args.open)) else args.html or Path("branchweft-review.html")
+    try:
+        report = pr_delta(args.number, repository=args.repo, timeout=args.timeout, with_patch=args.with_patch)
+        if output is not None:
+            write_report(output, [report], force=args.force)
+    except (ActionError, AnalysisError, OSError, ValueError) as exc:
+        emit(f"branchweft: {plain(exc)}", sys.stderr)
+        return 2
+    if args.json:
+        print(json.dumps(report, ensure_ascii=True, allow_nan=False))
+    else:
+        color = args.color == "always" or (
+            args.color == "auto" and sys.stdout.isatty()
+            and "NO_COLOR" not in os.environ and os.environ.get("TERM") != "dumb"
+        )
+        emit(review_summary(report, color=color, limit=args.top, plain=plain), sys.stdout)
+        if output is not None:
+            emit(f"\nReport: {plain(output.resolve())}", sys.stdout)
+    if args.open and output is not None:
+        try:
+            opened = webbrowser.open(output.resolve().as_uri())
+        except webbrowser.Error:
+            opened = False
+        if not opened:
+            print("branchweft: report saved; could not launch a browser", file=sys.stderr)
+    return 0
+
+
 def main(argv: list[str] | None = None) -> int:
     argv = sys.argv[1:] if argv is None else argv
     if argv[:1] == ["mark"]:
         return _mark_main(argv[1:])
+    if argv[:1] == ["pr"]:
+        return _pr_main(argv[1:])
     parser = argparse.ArgumentParser(
         prog="branchweft", description="See the work a Git branch did, not just the diff it left behind.",
-        epilog="Save a review checkpoint with branchweft mark [REF]; run branchweft mark --help for options.",
+        epilog="Save a review checkpoint with branchweft mark [REF], or look up a previous GitHub review with branchweft pr NUMBER. Use --help after either command for options.",
     )
     parser.add_argument("repo", nargs="?", default=None, help="path to a local Git repository")
     parser.add_argument("--repo", dest="repo_named", metavar="PATH", help="path to a local Git repository (named alternative to the positional checkout)")
