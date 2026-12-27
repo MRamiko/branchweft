@@ -10,7 +10,8 @@ from unittest.mock import patch
 
 from branchweft.action import ActionError, ApiError, GitHub
 from branchweft.cli import main
-from branchweft.pr import github_token, pr_delta, remote_repository, _fetch_commit
+from branchweft.pr import github_token, pr_delta, remote_repository, _fetch_commit, _clean_env
+from branchweft.engine import _Git
 
 
 class PullRequestTests(unittest.TestCase):
@@ -76,6 +77,15 @@ class PullRequestTests(unittest.TestCase):
 
     def run_delta(self, **options):
         api = GitHub("https://api.github.com", "fixture-token")
+        def ensure_local(path, sha, repository, token):
+            alternate = (path / "objects" / "info" / "alternates").read_bytes()
+            self.assertTrue(alternate.endswith(b"\n"))
+            self.assertNotIn(b"\r", alternate)
+            # Assert the alternate before calling the actual fetch helper.
+            # A broken fixture must not attempt a live GitHub request.
+            self.assertEqual(_Git(path, 15, env=_clean_env()).resolve(sha), sha)
+            _fetch_commit(path, sha, repository, token)
+        options.setdefault("ensure_commit", ensure_local)
         with patch.object(api, "request", side_effect=self.request):
             return pr_delta(42, checkout=options.pop("checkout", self.repo),
                             token_factory=lambda: "fixture-token", api_factory=lambda *_: api,
