@@ -151,10 +151,10 @@ def _object_store(git):
     path = git.run("rev-parse", "--path-format=absolute", "--git-path", "objects", optional=True)
     if not path:
         return None
-    path = _decode(path).removesuffix("\n")
+    path = _decode(path).removesuffix("\n").removesuffix("\r")
     if "\n" in path or "\r" in path:
         return None
-    return path if Path(path).is_dir() else None
+    return Path(path).as_posix() if Path(path).is_dir() else None
 
 
 def pr_delta(number, *, repository=None, checkout=".", timeout=15.0, with_patch=False,
@@ -177,7 +177,9 @@ def pr_delta(number, *, repository=None, checkout=".", timeout=15.0, with_patch=
         except (OSError, subprocess.SubprocessError):
             raise ActionError("Could not initialize a temporary Git repository.") from None
         if objects:
-            (scratch / "objects" / "info" / "alternates").write_text(objects + "\n", encoding="utf-8")
+            # Git parses alternate object paths as LF-delimited records.
+            # Binary writes avoid CRLF translation on Windows.
+            (scratch / "objects" / "info" / "alternates").write_bytes(os.fsencode(objects) + b"\n")
         for sha in dict.fromkeys((reviewed, head, base)):
             ensure_commit(scratch, sha, repository, token)
         temporary_git = _Git(scratch, timeout, env=_clean_env())
