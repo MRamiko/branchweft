@@ -66,7 +66,8 @@ def _evidence(row):
 
 
 def review_delta(repo: str | Path = ".", *, reviewed: str, head: str = "HEAD",
-                 base: str | None = None, timeout: float = 4.0, with_patch: bool = False) -> dict:
+                 base: str | None = None, timeout: float = 4.0, with_patch: bool = False,
+                 _git_env=None) -> dict:
     """Compare reviewed and current commits directly, optionally against a fixed base.
 
     No implicit merge-base substitution: this mode compares the exact snapshots
@@ -78,7 +79,7 @@ def review_delta(repo: str | Path = ".", *, reviewed: str, head: str = "HEAD",
     for ref in (reviewed, head, base):
         if ref is not None and (not isinstance(ref, str) or not ref or "\0" in ref):
             raise AnalysisError("Git revisions must be non-empty strings.")
-    git = _Git(repo, timeout)
+    git = _Git(repo, timeout, env=_git_env)
     top = git.run("rev-parse", "--show-toplevel", optional=True)
     if top is None:
         if git.run("rev-parse", "--is-bare-repository", optional=True) != b"true\n":

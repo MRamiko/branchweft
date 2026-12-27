@@ -7,10 +7,24 @@
   <a href="https://github.com/metraflaxtech-png/branchweft/blob/main/pyproject.toml"><img alt="Zero Python runtime dependencies" src="https://img.shields.io/badge/Python_runtime_deps-0-1a7970"></a>
   <p><strong>Review only what changed.</strong></p>
   <p>A local Git CLI that shows which files changed since you last reviewed a pull request, even after a rebase.</p>
-  <p><code>pip install &quot;branchweft>=0.5.0&quot;</code> · <code>uvx branchweft --reviewed HEAD~1 --open</code></p>
+  <p><code>pip install &quot;branchweft>=0.6.0&quot;</code> · <code>uvx branchweft --reviewed HEAD~1 --open</code></p>
   <p><a href="https://metraflaxtech-png.github.io/branchweft/review.html"><strong>Try the Live Interactive Demo</strong></a></p>
   <a href="https://github.com/metraflaxtech-png/branchweft/blob/main/docs/rebase-case-study.md"><img src="https://raw.githubusercontent.com/metraflaxtech-png/branchweft/main/assets/rebase-review.gif" alt="Review checkpoint saved before a rebase; the whole PR diff has 10 files, but Branchweft shows two changed paths: src/parse.py and tests/test_parse.py." width="768"></a>
 </div>
+
+### Review a GitHub pull request in one command
+
+If you have submitted a review on a GitHub PR, Branchweft can find your last reviewed commit and compare it to the current PR head, even if the author rebased and force-pushed.
+
+```sh
+gh auth login                 # once, if not already authenticated
+branchweft pr 42 --open       # uses the current checkout's GitHub remote
+branchweft pr 42 --repo owner/name --json
+```
+
+You can also use a read-only GitHub token through `GH_TOKEN` (or `GITHUB_TOKEN`). The command uses the authenticated user's latest submitted, non-dismissed review, not another reviewer's checkpoint. A PR number without a previous review produces an explicit error. The `--repo` option identifies the base repository and also works outside a checkout; use it for a PR against upstream when `origin` points to your fork.
+
+The command compares exact snapshots against the current PR merge base. Upstream content changes can still appear in the delta. It fetches missing commits into a temporary Git object store and never changes your working tree, index or refs. If GitHub can no longer serve an old checkpoint, run it from a checkout that retained the commit. No review or comment is posted.
 
 From a Git checkout with at least two commits, try:
 
@@ -28,7 +42,7 @@ branchweft mark  # after reviewing the new version
 
 For a real PR using an explicit checkpoint instead, replace the placeholder in `branchweft --reviewed <last-reviewed-sha> --open` with the commit you last reviewed. Add `--base <fixed-pr-base-sha>` to group paths against the original PR base.
 
-The local CLI never fetches or writes the Git index. The optional GitHub Action can fetch missing review commits.
+The offline commands never fetch or write the Git index. Only the explicit `pr` command and optional GitHub Action can fetch missing review commits.
 
 Use `branchweft mark --list` to inspect the current worktree’s saved checkpoints without changing them. Report commands also accept `--repo PATH` instead of a positional checkout path (not both).
 
@@ -78,17 +92,17 @@ A diff tells you where a branch ended. Branchweft also shows how it got there: w
 
 ## 30-second quickstart
 
-You need Python 3.10+ and Git. No config, network calls, or Python runtime dependencies for the local CLI once installed. The Review Delta example uses a repository with at least two commits.
+You need Python 3.10+ and Git. No config, network calls, or Python runtime dependencies for the offline commands once installed. The optional `pr` command needs GitHub authentication and network access. The Review Delta example uses a repository with at least two commits.
 
 ```sh
-pip install "branchweft>=0.5.0"
+pip install "branchweft>=0.6.0"
 cd your-repo
 branchweft --preflight --no-html    # terminal only, no report written
 branchweft --reviewed HEAD~1        # terminal + branchweft-review.html
 branchweft                         # terminal + branchweft.html
 ```
 
-Prefer a direct download? Install the [v0.5.0 wheel from GitHub Releases](https://github.com/metraflaxtech-png/branchweft/releases/download/v0.5.0/branchweft-0.5.0-py3-none-any.whl).
+Prefer a direct download? Install the [v0.6.0 wheel from GitHub Releases](https://github.com/metraflaxtech-png/branchweft/releases/download/v0.6.0/branchweft-0.6.0-py3-none-any.whl).
 
 Add `--open` to an HTML-generating command to try opening the report in your default browser. Run preflight first: HTML reports written inside the checkout can appear as untracked paths on later preflight runs. For HTML, run `branchweft --preflight` (writes `branchweft-preflight.html`) or choose a report path outside the checkout with `--html`. Use `branchweft --preflight --json` for a structured snapshot (see the [Preflight JSON format](https://github.com/metraflaxtech-png/branchweft/blob/main/docs/preflight-json.md)). **Ahead** uses the shared base of HEAD and the local upstream. It is not what a remote currently knows or a dry-run push. Renames are shown by their two paths; dirty files inside submodules are not scanned. If Git hits the deadline or scan cap, the command fails explicitly rather than claiming the worktree is clean.
 
@@ -144,7 +158,7 @@ jobs:
           fetch-depth: 0
           ref: ${{ github.event.pull_request.head.sha }}
           persist-credentials: false
-      - uses: metraflaxtech-png/branchweft@v0.5.0
+      - uses: metraflaxtech-png/branchweft@v0.6.0
         id: review
         with:
           comment: 'true'
@@ -194,7 +208,7 @@ jobs:
       - uses: actions/setup-python@v5
         with:
           python-version: "3.12"
-      - run: python -m pip install branchweft==0.5.0
+      - run: python -m pip install branchweft==0.6.0
       - run: branchweft --base "$BASE_SHA" --html branch-report.html
         env:
           BASE_SHA: ${{ github.event.pull_request.base.sha }}
