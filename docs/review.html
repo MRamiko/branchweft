@@ -3,7 +3,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="color-scheme" content="dark light">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; script-src 'unsafe-inline'; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; script-src 'unsafe-inline' 'self'; connect-src https://o4512694046031872.ingest.us.sentry.io; base-uri 'none'; form-action 'none'">
 <title>Branchweft / Review Delta</title>
 <style>
 :root{color-scheme:dark;--bg:#0c111c;--surface:#151e2e;--raised:#1b283c;--ink:#eef3ff;--muted:#a3b4cc;--line:#31425b;--focus:#c2afff;--glow:#342761;--new:#59d9ac;--revised:#f1c06f;--dropped:#c8a2ff;--unchanged:#8ca2c0;--changed:#70bbef;--plus:#9ae6b4;--minus:#fda8b3;--plus-bg:#173527;--minus-bg:#3c2636}
@@ -122,6 +122,7 @@ try{root.dataset.theme=localStorage.getItem('branchweft-review-theme')||'dark'}c
 $('theme').addEventListener('click',()=>{root.dataset.theme=root.dataset.theme==='light'?'dark':'light';try{localStorage.setItem('branchweft-review-theme',root.dataset.theme)}catch{}});
 draw();
 </script>
+<script src="./monitoring.js" data-release="0.8.0"></script>
 </html>
 
 <!--BRANCHWEFT_REPORT_V1-->

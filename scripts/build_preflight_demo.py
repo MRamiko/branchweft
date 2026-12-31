@@ -63,6 +63,10 @@ def main():
             timings.append({"repo": sample["name"], "median_ms": statistics.median(durations),
                             "samples_ms": durations, "counts": report["counts"]})
     write_report(ROOT / "docs/preflight.html", reports)
+    # The demo pages report anonymous JavaScript errors; keep that after a rebuild.
+    from add_page_monitoring import add_monitoring
+    page = ROOT / 'docs/preflight.html'
+    page.write_text(add_monitoring(page.read_text(encoding='utf-8')), encoding='utf-8')
     data = {"platform": f"{platform.system()} {platform.machine()}",
             "python": platform.python_version(),
             "git": git(ROOT, "--version").decode().strip(), "timings": timings}

@@ -325,7 +325,7 @@ class ReviewTests(unittest.TestCase):
         reports = json.loads(match.group(1))["reports"]
         self.assertEqual([r["repo"] for r in reports], ["Click", "Flask", "Rich"])
         self.assertTrue(all(r["includes_patches"] and r["demo"]["license"] for r in reports))
-        self.assertEqual(render_report(reports).replace("\r\n", "\n"), html.replace("\r\n", "\n"))
+        self.assertEqual(render_report(reports).replace("\r\n", "\n"), without_page_monitoring(html).replace("\r\n", "\n"))
 
     def test_missing_refs_and_cli_json_export(self):
         base = self.commit("base")
@@ -443,3 +443,10 @@ class ReviewTests(unittest.TestCase):
 
 if __name__ == "__main__":
     unittest.main()
+
+
+def without_page_monitoring(html):
+    """Drop the hosted demo's error reporting additions before comparing with the report template."""
+    html = html.replace("script-src 'unsafe-inline' 'self';", "script-src 'unsafe-inline';", 1)
+    html = html.replace("connect-src https://o4512694046031872.ingest.us.sentry.io; ", "", 1)
+    return re.sub(r'<script src="\./monitoring\.js" data-release="[^"]*"></script>\n', "", html, count=1)

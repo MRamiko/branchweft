@@ -2,7 +2,7 @@
 <html lang="en">
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; script-src 'unsafe-inline'; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; script-src 'unsafe-inline' 'self'; connect-src https://o4512694046031872.ingest.us.sentry.io; base-uri 'none'; form-action 'none'">
 <meta name="color-scheme" content="dark light">
 <title>Branchweft / Preflight</title>
 <style>
@@ -101,6 +101,7 @@ function theme(t){document.documentElement.dataset.theme=t;const b=$('theme');b.
 let t;try{t=localStorage.getItem('branchweft-theme')}catch{}theme(t==='dark'||t==='light'?t:(matchMedia('(prefers-color-scheme: light)').matches?'light':'dark'));
 draw();
 </script>
+<script src="./monitoring.js" data-release="0.8.0"></script>
 </html>
 
 <!--BRANCHWEFT_REPORT_V1-->

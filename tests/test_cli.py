@@ -263,7 +263,7 @@ class CLITests(unittest.TestCase):
             rendered = target.read_text(encoding="utf-8")
             add_demo_navigation(target)
             self.assertEqual(target.read_text(encoding="utf-8"), rendered)
-        self.assertEqual(rendered.replace("\r\n", "\n"), demo.replace("\r\n", "\n"))
+        self.assertEqual(rendered.replace("\r\n", "\n"), without_page_monitoring(demo).replace("\r\n", "\n"))
 
 
     def test_html_missing_parent_explains_and_creates_nothing(self):
@@ -399,3 +399,10 @@ class CLITests(unittest.TestCase):
             self.assertEqual(target.read_bytes(), existing)
             write_report(absent, [fixture()])
             self.assertEqual(absent.read_bytes(), existing)
+
+
+def without_page_monitoring(html):
+    """Drop the hosted demo's error reporting additions before comparing with the report template."""
+    html = html.replace("script-src 'unsafe-inline' 'self';", "script-src 'unsafe-inline';", 1)
+    html = html.replace("connect-src https://o4512694046031872.ingest.us.sentry.io; ", "", 1)
+    return re.sub(r'<script src="\./monitoring\.js" data-release="[^"]*"></script>\n', "", html, count=1)
