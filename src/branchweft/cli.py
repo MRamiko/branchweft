@@ -250,6 +250,9 @@ def _pr_main(argv: list[str], *, merge_request: bool = False) -> int:
 
 def main(argv: list[str] | None = None) -> int:
     argv = sys.argv[1:] if argv is None else argv
+    from .crash_reports import install
+
+    argv = install(argv)
     if argv[:1] == ["mark"]:
         return _mark_main(argv[1:])
     if argv[:1] == ["pr"]:

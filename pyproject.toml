@@ -21,6 +21,9 @@ classifiers = [
     "Topic :: Software Development :: Version Control :: Git",
 ]
 
+[project.optional-dependencies]
+crash-reports = ["sentry-sdk>=2"]
+
 [project.urls]
 Repository = "https://github.com/metraflaxtech-png/branchweft"
 Issues = "https://github.com/metraflaxtech-png/branchweft/issues"

@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="color-scheme" content="dark light">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline' 'self'; style-src 'unsafe-inline'; connect-src https://o4512694046031872.ingest.us.sentry.io; base-uri 'none'; form-action 'none'">
 <title>Branchweft · Git change explorer</title>
 <script>
 try {document.documentElement.dataset.theme=localStorage.getItem('branchweft-theme') || (matchMedia('(prefers-color-scheme: light)').matches?'light':'dark')}catch{}
@@ -390,6 +390,7 @@ try {
 }
 </script>
 </body>
+<script src="./monitoring.js" data-release="0.8.0"></script>
 </html>
 
 <!--BRANCHWEFT_REPORT_V1-->

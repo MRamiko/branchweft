@@ -328,8 +328,21 @@ Median of five warm runs per comparison, including analysis and HTML write, on L
 
 An explicit base is compared from its merge base with head when one exists. For an automatic base, the tool checks the upstream or default branch before falling back to a bounded recent window. See the [design notes](https://github.com/metraflaxtech-png/branchweft/blob/main/docs/design.md) for details.
 
+## Privacy
+
+The demo pages on GitHub Pages (the review, branch history and preflight demos) report anonymous JavaScript errors to Sentry. The SDK loads a few seconds after the page has loaded, and query strings are removed from reported URLs.
+
+The command-line tool sends nothing by default. Crash reports are opt-in: install `branchweft[crash-reports]` and pass `--report-crashes` or set `BRANCHWEFT_SENTRY=1`. When enabled, only unhandled exceptions are sent, with no personal data, and file paths and user names are removed from the report. Repository contents are never sent, and there is no tracing. If `sentry-sdk` is not installed, the flag and the variable do nothing. The HTML reports Branchweft writes send nothing.
+
 ## Contributing
 
 Start with an [open good first issue](https://github.com/metraflaxtech-png/branchweft/issues?q=is%3Aopen+is%3Aissue+label%3A%22good+first+issue%22) or see the [contributor guide](https://github.com/metraflaxtech-png/branchweft/blob/main/CONTRIBUTING.md).
 
 [MIT](https://github.com/metraflaxtech-png/branchweft/blob/main/LICENSE) · Sangram More
+
+<div align="center">
+<a href="https://sentry.io/for/open-source/"><picture><source media="(prefers-color-scheme: dark)" srcset="assets/sentry-wordmark-dark-theme.svg"><source media="(prefers-color-scheme: light)" srcset="assets/sentry-wordmark-light-theme.svg"><img alt="Sentry" src="assets/sentry-wordmark-light-theme.svg" width="122" height="27"></picture></a>
+
+Error monitoring for the demo pages is provided by [Sentry for Open Source](https://sentry.io/for/open-source/).
+
+</div>

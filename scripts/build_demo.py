@@ -73,6 +73,10 @@ def main():
         timings.append(timing)
     write_report(ROOT / "docs" / "index.html", reports)
     add_demo_navigation(ROOT / "docs" / "index.html")
+    # The demo pages report anonymous JavaScript errors; keep that after a rebuild.
+    from add_page_monitoring import add_monitoring
+    page = ROOT / 'docs/index.html'
+    page.write_text(add_monitoring(page.read_text(encoding='utf-8')), encoding='utf-8')
     git = subprocess.run(["git", "--version"], check=True, capture_output=True, text=True).stdout.strip()
     measured = {
         "method": "Warm local checkouts, wall time for analysis plus writing a self-contained HTML report, no clone time.",

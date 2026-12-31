@@ -55,6 +55,10 @@ def main():
                            "median_ms": statistics.median(durations), "warnings": report["warnings"]})
 
     write_report(ROOT / "docs/review.html", reports)
+    # The demo pages report anonymous JavaScript errors; keep that after a rebuild.
+    from add_page_monitoring import add_monitoring
+    page = ROOT / 'docs/review.html'
+    page.write_text(add_monitoring(page.read_text(encoding='utf-8')), encoding='utf-8')
     metadata = {"method": "Warm local Git snapshots, analysis and writing HTML including bounded patch previews; excludes cloning and startup.",
                 "python": platform.python_version(), "git": run(["git", "--version"]).strip(),
                 "platform": f"{platform.system()} {platform.machine()}", "repos": benchmarks}
